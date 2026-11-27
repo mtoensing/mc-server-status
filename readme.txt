@@ -2,7 +2,7 @@
 Tags:              Minecraft, Server, Gutenberg
 Contributors:      MarcDK
 Tested up to:      7.0
-Stable tag:        1.6.1
+Stable tag:        1.6.2
 Requires PHP:      8.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -36,7 +36,7 @@ Utilizes the robust PHP-Minecraft-Query library for retrieving server informatio
 1. The Minecraft Server Block.
 
 == Changelog ==
-= Unreleased =
+= 1.6.2 =
 * Replace deprecated clipboard fallback with manual copying when clipboard access is unavailable or denied.
 * Show copy success only after the Clipboard API confirms it and translate clipboard messages.
 
