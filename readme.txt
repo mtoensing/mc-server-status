@@ -36,6 +36,10 @@ Utilizes the robust PHP-Minecraft-Query library for retrieving server informatio
 1. The Minecraft Server Block.
 
 == Changelog ==
+= Unreleased =
+* Replace deprecated clipboard fallback with manual copying when clipboard access is unavailable or denied.
+* Show copy success only after the Clipboard API confirms it and translate clipboard messages.
+
 = 1.6.1 =
 * Prepared release for WordPress 7.0 compatibility.
 

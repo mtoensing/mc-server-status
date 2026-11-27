@@ -1,32 +1,25 @@
-/* eslint-disable no-alert, no-unused-vars, no-undef */
-function copyToClipboard( text ) {
-	if ( navigator.clipboard && navigator.clipboard.writeText ) {
-		navigator.clipboard.writeText( text ).then(
-			function () {
-				alert( 'Copied to clipboard: ' + text );
-			},
-			function () {
-				copyToClipboardFallback( text );
-			}
-		);
-		return;
+/* eslint-disable no-alert */
+async function copyToClipboard( text ) {
+	if ( window.navigator.clipboard && window.navigator.clipboard.writeText ) {
+		try {
+			await window.navigator.clipboard.writeText( text );
+			window.alert(
+				wp.i18n.sprintf(
+					/* translators: %s: Minecraft server address including port. */
+					wp.i18n.__( 'Copied to clipboard: %s', 'mc-server-status' ),
+					text
+				)
+			);
+			return;
+		} catch {
+			// Clipboard access can be denied; offer manual copying below.
+		}
 	}
 
-	copyToClipboardFallback( text );
-}
-
-function copyToClipboardFallback( text ) {
-	// Create a temporary input element
-	const tempInput = document.createElement( 'input' );
-	tempInput.style = 'position: absolute; left: -1000px; top: -1000px';
-	tempInput.value = text;
-	document.body.appendChild( tempInput );
-	tempInput.select();
-	document.execCommand( 'copy' );
-	document.body.removeChild( tempInput );
-
-	// Optionally, display a message to the user indicating the text was copied
-	alert( 'Copied to clipboard: ' + text );
+	window.prompt(
+		wp.i18n.__( 'Copy this server address:', 'mc-server-status' ),
+		text
+	);
 }
 
 document.addEventListener( 'DOMContentLoaded', function () {

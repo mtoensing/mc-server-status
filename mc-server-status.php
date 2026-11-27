@@ -283,10 +283,12 @@ function enqueue_msib_frontend()
     wp_enqueue_script(
         'msib-script',
         plugin_dir_url(__FILE__) . 'inc/copy2clip.js',
-        array(),
-        '1.3.0',
+        array( 'wp-i18n' ),
+        (string) filemtime( __DIR__ . '/inc/copy2clip.js' ),
         true
     );
+
+    wp_set_script_translations( 'msib-script', 'mc-server-status' );
 
     wp_enqueue_script(
         'fullscreen-script',
