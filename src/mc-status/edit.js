@@ -14,6 +14,7 @@ import {
 	PanelRow,
 	TextareaControl,
 	TextControl,
+	ToggleControl,
 } from '@wordpress/components';
 import './editor.scss';
 
@@ -211,6 +212,121 @@ export default function Edit( { attributes, setAttributes } ) {
 							}
 						/>
 					</PanelRow>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Player List', 'mc-server-status' ) }
+					initialOpen={ false }
+				>
+					<PanelRow>
+						<ToggleControl
+							label={ __(
+								'Hide player list',
+								'mc-server-status'
+							) }
+							help={ __(
+								'Hide the player list below the server details.',
+								'mc-server-status'
+							) }
+							checked={ !! attributes.hidePlayerList }
+							onChange={ ( value ) =>
+								setAttributes( {
+									hidePlayerList: value,
+								} )
+							}
+						/>
+					</PanelRow>
+					{ ! attributes.hidePlayerList && (
+						<>
+							<PanelRow>
+								<ToggleControl
+									label={ __(
+										'Hide offline players',
+										'mc-server-status'
+									) }
+									help={ __(
+										'Only show players who are currently online.',
+										'mc-server-status'
+									) }
+									checked={ !! attributes.hideOfflinePlayers }
+									onChange={ ( value ) =>
+										setAttributes( {
+											hideOfflinePlayers: value,
+										} )
+									}
+								/>
+							</PanelRow>
+							<PanelRow>
+								<ToggleControl
+									label={ __(
+										'Hide player heads',
+										'mc-server-status'
+									) }
+									help={ __(
+										'Hide player heads from the list.',
+										'mc-server-status'
+									) }
+									checked={ !! attributes.hidePlayerHeads }
+									onChange={ ( value ) =>
+										setAttributes( {
+											hidePlayerHeads: value,
+										} )
+									}
+								/>
+							</PanelRow>
+							<PanelRow>
+								<TextControl
+									label={ __(
+										'Maximum players to display',
+										'mc-server-status'
+									) }
+									help={ __(
+										'Use 0 to show as many as possible.',
+										'mc-server-status'
+									) }
+									type="number"
+									min={ 0 }
+									step={ 1 }
+									value={ attributes.maxPlayers ?? 0 }
+									onChange={ ( value ) => {
+										const maxPlayers = Math.max(
+											0,
+											parseInt( value, 10 ) || 0
+										);
+										setAttributes( { maxPlayers } );
+									} }
+								/>
+							</PanelRow>
+							{ ! attributes.hideOfflinePlayers && (
+								<PanelRow>
+									<TextControl
+										label={ __(
+											'Maximum offline players to display',
+											'mc-server-status'
+										) }
+										help={ __(
+											'Use 0 to show as many offline players as possible.',
+											'mc-server-status'
+										) }
+										type="number"
+										min={ 0 }
+										step={ 1 }
+										value={
+											attributes.maxOfflinePlayers ?? 0
+										}
+										onChange={ ( value ) => {
+											const maxOfflinePlayers = Math.max(
+												0,
+												parseInt( value, 10 ) || 0
+											);
+											setAttributes( {
+												maxOfflinePlayers,
+											} );
+										} }
+									/>
+								</PanelRow>
+							) }
+						</>
+					) }
 				</PanelBody>
 			</Panel>
 		</InspectorControls>
