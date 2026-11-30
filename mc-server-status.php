@@ -5,7 +5,7 @@
  * Description:       Show information about a Minecraft Server in a block.
  * Requires at least: 6.1
  * Requires PHP:      7.0
- * Version:           1.6.2
+ * Version:           1.7.0
  * Author:            Marc Tönsing
  * Author URI: 		  https://toensing.com
  * License:           GPL-2.0-or-later
@@ -134,6 +134,12 @@ function mcsi_renderServerData($serverData, $currentPlayers, $hostname, $port, $
     $serverIcon = isset($attributes['serverIcon']) && $attributes['serverIcon'] !== '' ? esc_url($attributes['serverIcon']) : '';
     $modpackUrl = isset($attributes['modpackUrl']) && $attributes['modpackUrl'] !== '' ? esc_url($attributes['modpackUrl']) : '';
 
+    $hidePlayerList = wp_validate_boolean($attributes['hidePlayerList'] ?? false);
+    $hideOfflinePlayers = wp_validate_boolean($attributes['hideOfflinePlayers'] ?? false);
+    $hidePlayerHeads = wp_validate_boolean($attributes['hidePlayerHeads'] ?? false);
+    $maxPlayers = isset($attributes['maxPlayers']) ? absint($attributes['maxPlayers']) : 0;
+    $maxOfflinePlayers = isset($attributes['maxOfflinePlayers']) ? absint($attributes['maxOfflinePlayers']) : 0;
+
     // Generate the unique cache key for player data of this server
     $playerDataKey = mcsi_get_server_cache_key($hostname, $port, 'player_data_');
 
@@ -143,18 +149,14 @@ function mcsi_renderServerData($serverData, $currentPlayers, $hostname, $port, $
         $savedPlayers = [];
     }
 
-    // Count the total number of unique players ever seen
-    $totalPlayersEverSeen = count($savedPlayers);
-
     // Determine currently online players
     $onlinePlayerIds = array_column($currentPlayers, 'id');
-    $currentOnlineCount = count($onlinePlayerIds);
 
     // Separate players into online and offline for sorting and counting
     $onlinePlayers = [];
     $offlinePlayers = [];
     foreach ($savedPlayers as $id => $player) {
-        if (in_array($id, $onlinePlayerIds)) {
+        if (in_array($id, $onlinePlayerIds, true)) {
             $onlinePlayers[$id] = $player;
         } else {
             $offlinePlayers[$id] = $player;
@@ -163,8 +165,29 @@ function mcsi_renderServerData($serverData, $currentPlayers, $hostname, $port, $
 
     // Sort offline players by "last seen" in descending order
     uasort($offlinePlayers, function ($a, $b) {
-        return $b['lastSeen'] <=> $a['lastSeen'];
+        return ($b['lastSeen'] ?? 0) <=> ($a['lastSeen'] ?? 0);
     });
+
+    if (!$hideOfflinePlayers && $maxOfflinePlayers > 0) {
+        $offlinePlayers = array_slice($offlinePlayers, 0, $maxOfflinePlayers, true);
+    }
+
+    $visiblePlayers = [];
+    if (!$hidePlayerList) {
+        foreach ($onlinePlayers as $id => $player) {
+            $visiblePlayers[$id] = $player;
+        }
+
+        if (!$hideOfflinePlayers) {
+            foreach ($offlinePlayers as $id => $player) {
+                $visiblePlayers[$id] = $player;
+            }
+        }
+
+        if ($maxPlayers > 0) {
+            $visiblePlayers = array_slice($visiblePlayers, 0, $maxPlayers, true);
+        }
+    }
 
     // Server metadata output
     $output = "<figure class='wp-block-table is-style-stripes ". $align_class . "'><table class='minecraftserverinfo " . ($serverData['IsOnline'] ? "isonline" : "") . "'>";
@@ -195,18 +218,21 @@ function mcsi_renderServerData($serverData, $currentPlayers, $hostname, $port, $
     
     $output .= "</table></figure>";
 
-    if(count($offlinePlayers) > 0) {
-        $output .= "<figure class='wp-block-table is-style-stripes ". $align_class . "'><table class='minecraftserverinfo " . ($serverData['IsOnline'] ? "isonline" : "") . "'>";
-        // Player table with dynamic online count and total players ever seen
-        $output .= "<tr class='playerhead'><th><strong>" . __('Players', 'mc-server-status') . "</span><span class='text-muted'> ($currentOnlineCount/$totalPlayersEverSeen)</span></th><th>" . __('Last seen', 'mc-server-status') . "</th></tr>";
-
-        // List online players
-        foreach ($onlinePlayers as $id => $player) {
-            $output .= mcsi_formatPlayerRow($id, $player, true, $wpTimezone);
+    if (count($visiblePlayers) > 0) {
+        $visibleOnlineCount = 0;
+        foreach ($visiblePlayers as $id => $player) {
+            if (in_array($id, $onlinePlayerIds, true)) {
+                $visibleOnlineCount++;
+            }
         }
-        // List offline players (sorted by last seen)
-        foreach ($offlinePlayers as $id => $player) {
-            $output .= mcsi_formatPlayerRow($id, $player, false, $wpTimezone);
+        $visiblePlayerCount = count($visiblePlayers);
+
+        $output .= "<figure class='wp-block-table is-style-stripes ". $align_class . "'><table class='minecraftserverinfo " . ($serverData['IsOnline'] ? "isonline" : "") . "'>";
+        $output .= "<tr class='playerhead'><th><strong>" . __('Players', 'mc-server-status') . "</strong><span class='text-muted'> ($visibleOnlineCount/$visiblePlayerCount)</span></th><th>" . __('Last seen', 'mc-server-status') . "</th></tr>";
+
+        foreach ($visiblePlayers as $id => $player) {
+            $isOnline = in_array($id, $onlinePlayerIds, true);
+            $output .= mcsi_formatPlayerRow($id, $player, $isOnline, $wpTimezone, $hidePlayerHeads);
         }
 
         $output .= "</table></figure>";
@@ -220,16 +246,17 @@ function mcsi_renderServerData($serverData, $currentPlayers, $hostname, $port, $
 /**
  * Helper function to format a player row.
  */
-/**
- * Helper function to format a player row.
- */
-function mcsi_formatPlayerRow($id, $player, $isOnline, $wpTimezone)
+function mcsi_formatPlayerRow($id, $player, $isOnline, $wpTimezone, $hidePlayerHeads = false)
 {
     // Sanitize the ID since it's used in the URL
     $id = sanitize_key($id); // Assuming $id is a string/alphanumeric key
-    $avatarURL = esc_url("https://mc-heads.net/avatar/{$id}");
-    $avatarURL = esc_url("https://mc-heads.net/avatar/{$id}");
     $playerName = esc_html($player['name']);
+
+    $playerHead = '';
+    if (!$hidePlayerHeads) {
+        $avatarURL = esc_url("https://mc-heads.net/avatar/{$id}");
+        $playerHead = "<img src='{$avatarURL}' alt='{$playerName}s Avatar' width='18' height='18'> ";
+    }
 
     // Ensure you have the current timestamp in the WordPress-configured timezone
     $current_time = new DateTime("now", $wpTimezone);
@@ -252,7 +279,7 @@ function mcsi_formatPlayerRow($id, $player, $isOnline, $wpTimezone)
     $rowClass = $isOnline ? " class='player'" : " class='player text-muted'";
 
     $row = "<tr{$rowClass}>";
-    $row .= "<td><img src='{$avatarURL}' alt='{$playerName}s Avatar' width='18' height='18'> {$playerName} </td>";
+    $row .= "<td>{$playerHead}{$playerName}</td>";
     $row .= "<td>{$lastSeenFormat}</td>";
     $row .= "</tr>";
 

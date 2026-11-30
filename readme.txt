@@ -1,8 +1,8 @@
 === MC Server Status ===
 Tags:              Minecraft, Server, Gutenberg
-Contributors:      MarcDK
+Contributors:      MarcDK, satmaar
 Tested up to:      7.0
-Stable tag:        1.6.2
+Stable tag:        1.7.0
 Requires PHP:      8.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +18,7 @@ This plugin provides a dynamic display of your Minecraft server's status, includ
 
 - Real-time Server Status: Instantly view whether your Minecraft server is online or offline.
 - Active Player Display: See a list of currently active players on your server.
+- Player List Controls: Hide the player list, offline players, or player heads, and set separate limits for all displayed players and offline players.
 - Optional Server Details: Add a custom server name, description, icon, and modpack download link.
 - Improved Frontend Actions: Copy the full server address with port and open Dynmap fullscreen without inline JavaScript handlers.
 - Supports only Java Minecraft. Bedrock may be supported on popular demand.
@@ -36,6 +37,10 @@ Utilizes the robust PHP-Minecraft-Query library for retrieving server informatio
 1. The Minecraft Server Block.
 
 == Changelog ==
+= 1.7.0 =
+* Added per-block options to hide the player list, offline players, or player heads and to limit the number of all/offline displayed players.
+* The player counter now reflects the displayed rows.
+
 = 1.6.2 =
 * Replace deprecated clipboard fallback with manual copying when clipboard access is unavailable or denied.
 * Show copy success only after the Clipboard API confirms it and translate clipboard messages.
