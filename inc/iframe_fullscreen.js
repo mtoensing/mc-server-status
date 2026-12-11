@@ -1,4 +1,3 @@
-/* eslint-disable no-alert, no-unused-vars, no-undef */
 function handleFullscreen( id ) {
 	if ( supportsFullscreenAPI() ) {
 		// Use the Fullscreen API if supported

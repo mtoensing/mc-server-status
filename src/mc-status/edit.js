@@ -122,11 +122,11 @@ export default function Edit( { attributes, setAttributes } ) {
 													? __(
 															'Change Server Icon',
 															'mc-server-status'
-													  )
+														)
 													: __(
 															'Upload Server Icon',
 															'mc-server-status'
-													  ) }
+														) }
 											</Button>
 											{ attributes.serverIcon && (
 												<div
